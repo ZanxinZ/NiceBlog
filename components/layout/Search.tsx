@@ -14,8 +14,6 @@ type Pagefind = {
   debouncedSearch: (q: string) => Promise<{ results: { data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }[] } | null>;
 };
 
-// 索引来源：pnpm build 时由 Pagefind 读取 out/ 的 HTML 生成；pnpm dev 时由 scripts/dev-search-index.mjs 生成到 public/pagefind/。
-// 用 new Function 绕过打包器，让浏览器在运行时直接加载这个文件。
 const importAtRuntime = new Function("url", "return import(url)") as (url: string) => Promise<Pagefind>;
 
 export default function Search() {
@@ -48,7 +46,6 @@ export default function Search() {
         setOpen(false);
       }
     }
-    // 手机上搜索按钮收进了右上角「…」菜单，菜单里点「搜索」会发这个事件。
     const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("open-search", onOpen);
@@ -85,25 +82,30 @@ export default function Search() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("search.label")}
-        className="neu-raised-sm neu-press hidden size-11 items-center justify-center gap-2 rounded-full text-muted transition-colors hover:text-accent sm:flex lg:w-auto lg:px-4"
+        className="surface hidden h-9 items-center justify-center gap-2 rounded-md px-2.5 text-muted transition-colors hover:border-muted/70 hover:bg-well-hover hover:text-ink-strong sm:flex lg:min-w-[164px] lg:justify-between lg:px-3"
       >
-        <MagnifyingGlass size={18} weight="bold" />
+        <span className="inline-flex items-center gap-2">
+          <MagnifyingGlass size={15} weight="bold" />
+          <span className="hidden text-[13px] lg:inline">{t("search.label")}</span>
+        </span>
         <span className="hidden gap-0.5 lg:flex">
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
+          <Kbd>⌘K</Kbd>
         </span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/60 px-4 pt-[12vh] backdrop-blur-md" onClick={() => setOpen(false)}>
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/75 px-4 pt-[12vh] backdrop-blur-sm"
+          onClick={() => setOpen(false)}
+        >
           <div
             role="dialog"
             aria-label={t("search.label")}
-            className="neu-raised w-full max-w-xl overflow-hidden rounded-[28px] p-3"
+            className="surface w-full max-w-xl overflow-hidden rounded-lg shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flat flex items-center gap-3 rounded-full px-5">
-              <MagnifyingGlass size={16} weight="bold" className="shrink-0 text-muted" />
+            <div className="flex items-center gap-3 border-b border-edge px-4">
+              <MagnifyingGlass size={16} weight="bold" className="shrink-0 text-accent" />
               <input
                 autoFocus
                 value={query}
@@ -112,24 +114,28 @@ export default function Search() {
                   if (e.key === "Enter" && results[0]) window.location.assign(results[0].url);
                 }}
                 placeholder={t("search.placeholder")}
-                className="h-12 w-full bg-transparent text-[15px] text-ink-strong outline-none placeholder:text-muted"
+                className="h-12 w-full bg-transparent text-[14px] text-ink-strong outline-none placeholder:text-muted"
               />
-              <Kbd>Esc</Kbd>
+              <Kbd>ESC</Kbd>
             </div>
-            <div className="mt-2 max-h-[60vh] overflow-y-auto p-1">
+            <div className="max-h-[60vh] overflow-y-auto p-1.5">
               {status === "unavailable" && (
-                <p className="px-3 py-6 text-center text-sm text-muted">
-                  <T k="search.noIndex" vars={{ cmd: <code className="font-mono">pnpm search:dev</code> }} />
+                <p className="px-3 py-6 text-center font-mono text-xs text-muted">
+                  <T k="search.noIndex" vars={{ cmd: <code className="font-mono text-ink-strong">pnpm search:dev</code> }} />
                 </p>
               )}
               {status === "ready" && query.trim() && results.length === 0 && (
                 <p className="px-3 py-6 text-center text-sm text-muted">{t("search.noResult")}</p>
               )}
               {results.map((r) => (
-                <a key={r.url} href={r.url} className="block rounded-2xl px-4 py-3 transition-colors hover:bg-well">
-                  <p className="text-sm font-medium text-ink-strong">{r.title}</p>
+                <a
+                  key={r.url}
+                  href={r.url}
+                  className="block rounded-md px-3 py-2.5 transition-colors hover:bg-well-hover"
+                >
+                  <p className="text-[14px] font-medium text-ink-strong">{r.title}</p>
                   <p
-                    className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted [&_mark]:bg-yellow-bg [&_mark]:text-yellow-fg"
+                    className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-muted [&_mark]:rounded-sm [&_mark]:bg-accent-soft [&_mark]:px-0.5 [&_mark]:text-accent-text"
                     dangerouslySetInnerHTML={{ __html: r.excerpt }}
                   />
                 </a>

@@ -31,7 +31,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return post ? { title: post.title, description: post.description } : {};
 }
 
-// 文章页：扁平布局。目录栏悬浮贴在视口左侧，不占正文布局。
 export default async function PostPage({ params }: Props) {
   const post = await load(params);
   if (!post || post.draft) notFound();
@@ -43,31 +42,36 @@ export default async function PostPage({ params }: Props) {
       <div>
         {headings.length > 0 && <PostToc headings={headings} />}
 
-        <article data-pagefind-body className="flat-panel min-w-0 rounded-[28px] px-5 py-8 sm:px-10 sm:py-12">
+        <article data-pagefind-body className="surface min-w-0 rounded-lg px-5 py-7 sm:px-10 sm:py-10">
           <div className="mx-auto max-w-3xl">
-            <header className="border-b border-edge pb-8">
-              <Link href={`/blog/${post.category}/`} className="-ml-1 mb-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-accent">
-                <CaretLeft size={16} weight="bold" />
+            <header className="border-b border-edge pb-7">
+              <Link
+                href={`/blog/${post.category}/`}
+                className="-ml-1 mb-3 inline-flex h-8 items-center gap-1 font-mono text-[12px] font-medium text-muted transition-colors hover:text-accent-text"
+              >
+                <CaretLeft size={14} weight="bold" />
                 <T k={`cat.${post.category}`} />
               </Link>
               <div className="flex flex-wrap items-center gap-2">
-                <time dateTime={post.date} className="font-mono text-xs text-muted">
+                <time dateTime={post.date} className="font-mono text-[12px] tabular-nums text-muted">
                   {post.date}
                 </time>
                 {post.tags.map((tag) => (
-                  <Link key={tag} href={`/blog/?tag=${encodeURIComponent(tag)}`} className="transition-opacity hover:opacity-70">
+                  <Link key={tag} href={`/blog/?tag=${encodeURIComponent(tag)}`} className="transition-opacity hover:opacity-80">
                     <Tag>{tag}</Tag>
                   </Link>
                 ))}
               </div>
               <div className="mt-3 flex items-start justify-between gap-4">
-                <h1 className="min-w-0 text-[32px] font-bold leading-[1.2] tracking-[-0.02em] text-ink-strong sm:text-[40px]">{post.title}</h1>
+                <h1 className="min-w-0 text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-ink-strong sm:text-[36px]">
+                  {post.title}
+                </h1>
                 <CopyArticleButton bundle={buildExport(post)} />
               </div>
-              {post.description && <p className="mt-3 text-[17px] text-muted">{post.description}</p>}
+              {post.description && <p className="mt-3 text-[15px] leading-relaxed text-muted sm:text-[16px]">{post.description}</p>}
               {post.cover && <ImageFrame src={post.cover} alt={post.title} className="mt-6" />}
             </header>
-            <div className="pt-8">
+            <div className="pt-7">
               <Markdown source={post.content} />
             </div>
           </div>

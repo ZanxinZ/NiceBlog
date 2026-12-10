@@ -6,29 +6,38 @@ import { CaretDown, CaretLeft } from "@phosphor-icons/react";
 import { useT } from "@/components/i18n/locale";
 import type { DocGroup } from "@/lib/docs";
 
-// 桌面端：左侧吸顶目录。移动端：正文上方可折叠的目录。
+// Fumadocs 风格左侧目录树：1px 线框面板 + 2px 工程橙激活指示条。
 export default function DocsSidebar({ tree }: { tree: DocGroup[] }) {
   const t = useT();
   const raw = usePathname();
   const pathname = raw.endsWith("/") ? raw : raw + "/";
-  const current = tree.flatMap((g) => [...(g.href ? [{ href: g.href, title: g.title }] : []), ...g.pages]).find((p) => p.href === pathname);
+  const current = tree
+    .flatMap((g) => [...(g.href ? [{ href: g.href, title: g.title }] : []), ...g.pages])
+    .find((p) => p.href === pathname);
 
   const list = (
-    <nav className="space-y-6 text-[15px]">
-      <Link href="/about/" className="inline-flex min-h-11 items-center gap-1 px-3 font-medium text-accent">
-        <CaretLeft size={14} weight="bold" />
+    <nav className="space-y-5 text-[14px]">
+      <Link
+        href="/about/"
+        className="inline-flex h-8 items-center gap-1 px-2 font-mono text-[12px] font-medium text-muted transition-colors hover:text-accent-text"
+      >
+        <CaretLeft size={13} weight="bold" />
         {t("docs.about")}
       </Link>
       {tree.map((g) => (
         <div key={g.key || "start"}>
           {g.href ? (
-            <SidebarLink href={g.href} active={pathname === g.href} className="text-[13px] font-semibold uppercase tracking-[0.06em]">
+            <SidebarLink
+              href={g.href}
+              active={pathname === g.href}
+              className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em]"
+            >
               {g.title}
             </SidebarLink>
           ) : (
-            <p className="px-3 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">{g.title}</p>
+            <p className="px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{g.title}</p>
           )}
-          <ul className="mt-1 space-y-0.5">
+          <ul className="mt-1 space-y-0.5 border-l border-line pl-2">
             {g.pages.map((p) => (
               <li key={p.href}>
                 <SidebarLink href={p.href} active={pathname === p.href}>
@@ -44,27 +53,39 @@ export default function DocsSidebar({ tree }: { tree: DocGroup[] }) {
 
   return (
     <>
-      <details className="neu-raised group rounded-[24px] lg:hidden">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 text-[15px]">
+      <details className="surface group rounded-lg lg:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-[14px] font-medium">
           <span className="text-ink-strong">{current?.title ?? t("docs.toc")}</span>
           <CaretDown size={14} weight="bold" className="text-muted transition-transform group-open:rotate-180" />
         </summary>
-        <div className="p-3 pt-0">{list}</div>
+        <div className="border-t border-edge p-3">{list}</div>
       </details>
       <aside className="hidden lg:block">
-        <div className="neu-raised sticky top-[84px] max-h-[calc(100vh-100px)] overflow-y-auto rounded-[28px] p-3">{list}</div>
+        <div className="surface sticky top-[72px] max-h-[calc(100vh-92px)] overflow-y-auto rounded-lg p-3">{list}</div>
       </aside>
     </>
   );
 }
 
-function SidebarLink({ href, active, className = "", children }: { href: string; active: boolean; className?: string; children: React.ReactNode }) {
+function SidebarLink({
+  href,
+  active,
+  className = "",
+  children,
+}: {
+  href: string;
+  active: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-10 items-center rounded-2xl px-3 transition-[color,box-shadow] ${
-        active ? "bg-accent-soft text-accent" : "text-ink hover:text-accent"
+      className={`flex min-h-8 items-center rounded px-2.5 py-1.5 transition-colors ${
+        active
+          ? "border-l-2 border-accent bg-accent-soft font-medium text-accent-text"
+          : "text-ink hover:bg-well-hover hover:text-ink-strong"
       } ${className}`}
     >
       {children}

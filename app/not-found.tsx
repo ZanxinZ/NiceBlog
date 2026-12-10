@@ -7,11 +7,20 @@ export default function NotFound() {
   return (
     <Container size="prose" className="py-20">
       <Card className="py-14 text-center sm:p-14">
-        <p className="font-mono text-[13px] text-accent">404</p>
-        <h1 className="mt-2 text-[34px] font-bold tracking-[-0.02em] text-ink-strong"><T k="notFound.title" /></h1>
-        <p className="mt-3 text-[17px] text-muted"><T k="notFound.desc" /></p>
-        <div className="mt-8">
-          <Button href="/"><T k="common.backHome" /></Button>
+        <p className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-accent-text">
+          <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+          404 // NOT FOUND
+        </p>
+        <h1 className="mt-3 text-[28px] font-semibold tracking-[-0.025em] text-ink-strong sm:text-[34px]">
+          <T k="notFound.title" />
+        </h1>
+        <p className="mt-2.5 text-[15px] text-muted">
+          <T k="notFound.desc" />
+        </p>
+        <div className="mt-7">
+          <Button href="/">
+            <T k="common.backHome" />
+          </Button>
         </div>
       </Card>
     </Container>

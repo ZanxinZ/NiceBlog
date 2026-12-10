@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Check, FilePdf, LinkSimple, ShareNetwork } from "@phosphor-icons/react";
 import { useT } from "@/components/i18n/locale";
 
-// 分享菜单：复制当前页链接，或调起浏览器打印另存为 PDF（打印样式见 globals.css）。
 export default function ShareButton() {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -42,11 +41,11 @@ export default function ShareButton() {
 
   function savePdf() {
     setOpen(false);
-    // 等菜单收起后再打印，避免菜单出现在 PDF 里。
     requestAnimationFrame(() => window.print());
   }
 
-  const item = "flex min-h-11 w-full items-center gap-3 rounded-2xl px-4 text-left text-[15px] text-ink transition-colors hover:bg-well";
+  const item =
+    "flex h-9 w-full items-center gap-2.5 rounded px-3 text-left text-[13px] font-medium text-ink transition-colors hover:bg-well-hover";
 
   return (
     <div ref={ref} className="relative shrink-0 print:hidden">
@@ -56,20 +55,20 @@ export default function ShareButton() {
         aria-label={t("share.label")}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="neu-raised-sm neu-press flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-muted transition-colors hover:text-accent"
+        className="surface flex h-9 items-center gap-2 rounded-md px-3 text-[13px] font-medium text-muted transition-colors hover:border-muted/70 hover:bg-well-hover hover:text-ink-strong"
       >
-        <ShareNetwork size={18} weight="bold" />
+        <ShareNetwork size={15} weight="bold" />
         <span className="hidden sm:inline">{t("share.label")}</span>
       </button>
 
       {open && (
-        <div role="menu" className="neu-raised absolute right-0 top-full z-30 mt-3 w-48 rounded-[22px] p-2">
+        <div role="menu" className="surface absolute right-0 top-full z-30 mt-2 w-44 rounded-md p-1 shadow-sm">
           <button type="button" role="menuitem" onClick={copyLink} className={item}>
-            {copied ? <Check size={18} weight="bold" className="text-accent" /> : <LinkSimple size={18} weight="bold" className="text-muted" />}
+            {copied ? <Check size={15} weight="bold" className="text-accent" /> : <LinkSimple size={15} weight="bold" className="text-muted" />}
             {t(copied ? "common.copied" : "share.copyLink")}
           </button>
           <button type="button" role="menuitem" onClick={savePdf} className={item}>
-            <FilePdf size={18} weight="bold" className="text-muted" />
+            <FilePdf size={15} weight="bold" className="text-muted" />
             {t("share.pdf")}
           </button>
         </div>

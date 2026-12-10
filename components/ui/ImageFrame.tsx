@@ -8,7 +8,7 @@ const ratios = {
   "1/1": "aspect-square",
 } as const;
 
-// 扁平的图片容器。有 src 时只显示图片（无边框）；没有时显示带描边的占位，并提示图片放在哪里。
+// 图片容器：有 src 时直接展示图片（无外框）；无 src 时显示点阵占位框。
 export default function ImageFrame({
   src,
   alt = "",
@@ -25,16 +25,25 @@ export default function ImageFrame({
   className?: string;
 }) {
   return (
-    <div className={`${src ? "" : "flat"} overflow-hidden ${compact ? "rounded-[12px]" : "rounded-[18px]"} ${ratios[ratio]} ${className}`}>
+    <div
+      className={`overflow-hidden ${src ? "" : "border border-edge bg-canvas"} ${compact ? "rounded" : "rounded-md"} ${ratios[ratio]} ${className}`}
+    >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={withBase(src)} alt={alt} loading="lazy" className="size-full object-cover" />
+        <img
+          src={withBase(src)}
+          alt={alt}
+          loading="lazy"
+          className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+        />
       ) : (
-        <div className="bg-dots flex size-full flex-col items-center justify-center gap-3 text-center">
-          <span className={`flex items-center justify-center rounded-full border border-edge bg-surface text-muted ${compact ? "size-8" : "size-12"}`}>
-            <ImageIcon size={compact ? 16 : 22} weight="bold" />
+        <div className="bg-dots flex size-full flex-col items-center justify-center gap-2.5 text-center">
+          <span
+            className={`flex items-center justify-center rounded border border-edge bg-surface text-muted ${compact ? "size-7" : "size-10"}`}
+          >
+            <ImageIcon size={compact ? 14 : 18} weight="regular" />
           </span>
-          {!compact && <span className="px-4 text-xs text-muted">{hint}</span>}
+          {!compact && <span className="px-4 font-mono text-[11px] text-muted">{hint}</span>}
         </div>
       )}
     </div>

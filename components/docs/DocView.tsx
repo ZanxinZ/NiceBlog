@@ -12,16 +12,16 @@ export default function DocView({ doc }: { doc: Doc }) {
   const next = i >= 0 && i < ordered.length - 1 ? ordered[i + 1] : null;
 
   return (
-    <div className="mt-6 lg:mt-0 xl:grid xl:grid-cols-[minmax(0,1fr)_13rem] xl:gap-8">
-      <article data-pagefind-body className="neu-raised min-w-0 rounded-[28px] p-6 sm:p-10">
-        <header className="mb-8">
-          <h1 className="text-[32px] font-bold leading-[1.2] tracking-[-0.02em] text-ink-strong sm:text-[40px]">{doc.title}</h1>
-          {doc.description && <p className="mt-3 text-[17px] text-muted">{doc.description}</p>}
+    <div className="mt-5 lg:mt-0 xl:grid xl:grid-cols-[minmax(0,1fr)_13rem] xl:gap-6">
+      <article data-pagefind-body className="surface min-w-0 rounded-lg p-6 sm:p-9">
+        <header className="mb-8 border-b border-edge pb-6">
+          <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-ink-strong sm:text-[34px]">{doc.title}</h1>
+          {doc.description && <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{doc.description}</p>}
         </header>
         <Markdown source={doc.content} />
 
         {(prev || next) && (
-          <nav data-pagefind-ignore className="mt-12 grid gap-4 sm:grid-cols-2">
+          <nav data-pagefind-ignore className="mt-12 grid gap-3 border-t border-edge pt-6 sm:grid-cols-2">
             {prev && <PagerLink doc={prev} label={<T k="docs.prev" />} />}
             {next && <PagerLink doc={next} label={<T k="docs.next" />} className="sm:col-start-2 sm:text-right" />}
           </nav>
@@ -29,7 +29,7 @@ export default function DocView({ doc }: { doc: Doc }) {
       </article>
 
       <aside className="hidden xl:block">
-        <div className="neu-raised sticky top-[84px] rounded-[28px] p-5">
+        <div className="sticky top-[72px] p-1">
           <Toc headings={extractHeadings(doc.content)} />
         </div>
       </aside>
@@ -39,9 +39,12 @@ export default function DocView({ doc }: { doc: Doc }) {
 
 function PagerLink({ doc, label, className = "" }: { doc: { href: string; title: string }; label: React.ReactNode; className?: string }) {
   return (
-    <Link href={doc.href} className={`flat rounded-[18px] px-5 py-4 transition-[background-color,transform] hover:bg-well-hover active:scale-[0.98] ${className}`}>
-      <p className="text-[13px] text-muted">{label}</p>
-      <p className="mt-1 font-medium text-accent">{doc.title}</p>
+    <Link
+      href={doc.href}
+      className={`group rounded-md border border-edge bg-canvas px-4 py-3 transition-colors hover:border-muted/70 hover:bg-well-hover ${className}`}
+    >
+      <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">{label}</p>
+      <p className="mt-1 text-[14px] font-medium text-ink-strong transition-colors group-hover:text-accent-text">{doc.title}</p>
     </Link>
   );
 }

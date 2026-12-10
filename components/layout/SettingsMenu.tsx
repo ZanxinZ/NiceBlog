@@ -12,7 +12,6 @@ const themes: { value: Theme; icon: typeof Sun; key: "theme.light" | "theme.dark
   { value: "system", icon: Desktop, key: "theme.system" },
 ];
 
-// 右上角「…」：弹出小窗，切换界面语言和主题（明亮 / 暗黑 / 跟随系统）。
 export default function SettingsMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -36,7 +35,7 @@ export default function SettingsMenu() {
     };
   }, [open]);
 
-  const heading = "px-3 pb-1.5 pt-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-muted";
+  const heading = "px-2 pb-1.5 pt-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted";
 
   return (
     <div ref={ref} className="relative shrink-0">
@@ -46,27 +45,26 @@ export default function SettingsMenu() {
         aria-label={t("settings.open")}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="neu-raised-sm neu-press flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:text-accent"
+        className="surface flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:border-muted/70 hover:bg-well-hover hover:text-ink-strong"
       >
-        <DotsThree size={22} weight="bold" />
+        <DotsThree size={20} weight="bold" />
       </button>
 
       {open && (
-        <div role="dialog" aria-label={t("settings.open")} className="neu-raised absolute right-0 top-full z-50 mt-3 w-60 rounded-[22px] p-2">
-          {/* 手机上头部放不下搜索按钮，入口放在这里 */}
+        <div role="dialog" aria-label={t("settings.open")} className="surface absolute right-0 top-full z-50 mt-2 w-56 rounded-lg p-2 shadow-lg">
           <button
             type="button"
             onClick={() => {
               setOpen(false);
               window.dispatchEvent(new Event("open-search"));
             }}
-            className="mb-1 flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 text-left text-[15px] text-ink transition-colors hover:bg-well sm:hidden"
+            className="mb-1 flex h-9 w-full items-center gap-2.5 rounded px-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-well-hover sm:hidden"
           >
-            <MagnifyingGlass size={18} weight="bold" className="text-muted" />
+            <MagnifyingGlass size={15} weight="bold" className="text-muted" />
             {t("search.label")}
           </button>
           <p className={heading}>{t("settings.theme")}</p>
-          <div role="radiogroup" aria-label={t("settings.theme")} className="neu-inset grid grid-cols-3 gap-1 rounded-2xl p-1">
+          <div role="radiogroup" aria-label={t("settings.theme")} className="recessed grid grid-cols-3 gap-0.5 rounded-md p-0.5">
             {themes.map(({ value, icon: Icon, key }) => {
               const active = theme === value;
               return (
@@ -76,11 +74,11 @@ export default function SettingsMenu() {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setTheme(value)}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[12px] font-medium transition-colors ${
-                    active ? "bg-well text-accent ring-1 ring-edge" : "text-muted hover:text-ink-strong"
+                  className={`flex h-12 flex-col items-center justify-center gap-1 rounded-[4px] px-1 text-[11px] font-medium transition-colors ${
+                    active ? "border border-edge bg-surface text-accent-text" : "text-muted hover:text-ink-strong"
                   }`}
                 >
-                  <Icon size={18} weight="bold" />
+                  <Icon size={15} weight="bold" />
                   {t(key)}
                 </button>
               );
@@ -88,7 +86,7 @@ export default function SettingsMenu() {
           </div>
 
           <p className={`${heading} mt-2`}>{t("settings.language")}</p>
-          <div role="radiogroup" aria-label={t("settings.language")}>
+          <div role="radiogroup" aria-label={t("settings.language")} className="space-y-0.5">
             {locales.map((l) => {
               const active = locale === l;
               return (
@@ -99,12 +97,12 @@ export default function SettingsMenu() {
                   aria-checked={active}
                   lang={l}
                   onClick={() => setLocale(l)}
-                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl px-3 text-left text-[15px] transition-colors hover:bg-well ${
-                    active ? "text-accent" : "text-ink"
+                  className={`flex h-9 w-full items-center justify-between gap-3 rounded px-2 text-left text-[13px] transition-colors hover:bg-well-hover ${
+                    active ? "font-medium text-accent-text" : "text-ink"
                   }`}
                 >
                   {localeNames[l]}
-                  {active && <Check size={16} weight="bold" />}
+                  {active && <Check size={14} weight="bold" className="text-accent" />}
                 </button>
               );
             })}

@@ -1,11 +1,11 @@
 import Link from "next/link";
 
 const variants = {
-  primary: "bg-accent text-on-accent hover:brightness-110",
-  secondary: "flat text-ink-strong hover:bg-well-hover hover:text-accent",
+  primary: "bg-accent text-on-accent border border-accent hover:bg-accent-hover hover:border-accent-hover",
+  secondary: "surface text-ink-strong hover:bg-well-hover hover:border-muted/70",
 } as const;
 
-// 扁平按钮（通常放在卡片里）。44px 高：满足 HIG 最小点击区域。
+// 精密工业按钮：小圆角、150ms 利落过渡。
 export default function Button({
   href,
   variant = "primary",
@@ -15,7 +15,7 @@ export default function Button({
   variant?: keyof typeof variants;
   children: React.ReactNode;
 }) {
-  const className = `inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-medium transition-[filter,color,background-color,transform] active:scale-[0.98] ${variants[variant]}`;
+  const className = `inline-flex h-10 items-center gap-2 rounded-md px-4 text-[14px] font-medium transition-colors duration-150 ${variants[variant]}`;
   const external = /^(https?:|mailto:)/.test(href);
 
   return external ? (

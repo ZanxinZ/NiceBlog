@@ -6,14 +6,9 @@ import { useRouter } from "next/navigation";
 
 type Pill = { x: number; w: number; visible: boolean };
 
-// 移动超过这个距离（px）才算拖动，否则按普通点击处理。
 const DRAG_THRESHOLD = 4;
 
-// HIG 分段控件（链接版）：凹陷的轨道 + 一个会滑动的选中胶囊。
-// - 胶囊是独立的一层，activeIndex 变化时用 transform 滑到新选项（带轻微回弹）；
-// - 首次渲染、从「无选中」进入时直接定位，不从别处滑过来；
-// - 按住后左右拖动，胶囊跟手移动，松手时吸附到最近的选项并跳转；
-// - 要有滑动效果，组件需要在切换时保持挂载（放在 layout 里，而不是每个 page 各渲染一份）。
+// 精密分段导航控件：微凹线框导轨 + 利落滑块 + 工程橙指示点。
 export default function SegmentedNav({
   items,
   activeIndex,
@@ -30,7 +25,6 @@ export default function SegmentedNav({
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [pill, setPill] = useState<Pill>({ x: 0, w: 0, visible: false });
   const [armed, setArmed] = useState(false);
-  // 拖动中胶囊下方的选项；松手后到路由真正切换前，用 pending 保持高亮。
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [pendingIndex, setPendingIndex] = useState<number | null>(null);
   const drag = useRef<{ id: number; startX: number; moved: boolean } | null>(null);
@@ -50,7 +44,6 @@ export default function SegmentedNav({
     return () => ro.disconnect();
   }, [activeIndex]);
 
-  // 胶囊出现后的下一帧才开启过渡，之后在各项之间切换都会滑动。
   useEffect(() => {
     if (!pill.visible) {
       setArmed(false);
@@ -60,7 +53,6 @@ export default function SegmentedNav({
     return () => cancelAnimationFrame(id);
   }, [pill.visible]);
 
-  // 指针相对轨道的横坐标 → 最近的选项
   function nearest(x: number) {
     let best = 0;
     let bestDist = Infinity;
@@ -95,7 +87,6 @@ export default function SegmentedNav({
     const x = localX(e);
     const i = nearest(x);
     const w = itemRefs.current[i]?.offsetWidth ?? pill.w;
-    // 胶囊中心跟随手指，但不超出首尾两项的范围
     const left = Math.min(Math.max(x - w / 2, first.offsetLeft), last.offsetLeft + last.offsetWidth - w);
     setPill({ x: left, w, visible: true });
     setDragIndex(i);
@@ -131,15 +122,15 @@ export default function SegmentedNav({
       onClickCapture={(e) => {
         if (suppressClick.current) e.preventDefault();
       }}
-      className={`neu-inset relative inline-flex touch-pan-y select-none items-center gap-0.5 rounded-full p-1 sm:gap-1 ${className}`}
+      className={`recessed relative inline-flex touch-pan-y select-none items-center gap-0.5 rounded-md p-0.5 ${className}`}
     >
       <span
         aria-hidden
-        className={`absolute bottom-1 left-0 top-1 rounded-full bg-well ring-1 ring-edge ${
+        className={`absolute bottom-0.5 left-0 top-0.5 rounded-[4px] border border-edge bg-surface ${
           dragging
-            ? "transition-[width] duration-200"
+            ? "transition-[width] duration-150"
             : armed
-              ? "transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none"
+              ? "transition-[transform,width,opacity] duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
               : ""
         }`}
         style={{ transform: `translateX(${pill.x}px)`, width: pill.w, opacity: pill.visible ? 1 : 0 }}
@@ -156,10 +147,11 @@ export default function SegmentedNav({
             href={item.href}
             draggable={false}
             aria-current={active ? "page" : undefined}
-            className={`relative flex h-9 items-center rounded-full px-1.5 text-[13px] font-medium sm:px-4 sm:text-[14px] transition-colors duration-300 ${
-              shown ? "text-accent" : "text-muted hover:text-ink-strong"
+            className={`relative flex h-8 items-center gap-1.5 rounded-[4px] px-2 text-[13px] font-medium transition-colors duration-150 sm:px-3 ${
+              shown ? "text-ink-strong" : "text-muted hover:text-ink-strong"
             }`}
           >
+            {shown && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent" />}
             {item.label}
           </Link>
         );

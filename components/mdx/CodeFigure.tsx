@@ -7,7 +7,6 @@ import { useT } from "@/components/i18n/locale";
 
 type Status = "idle" | "copied" | "failed";
 
-// 代码块外框：右上角的复制按钮。复制的是纯代码（行号是 CSS 生成的，不会被复制）。
 export default function CodeFigure({ children, className = "", ...props }: ComponentProps<"figure">) {
   const t = useT();
   const ref = useRef<HTMLElement>(null);
@@ -30,11 +29,11 @@ export default function CodeFigure({ children, className = "", ...props }: Compo
         onClick={copy}
         data-pagefind-ignore
         aria-label={t("code.copy")}
-        className={`absolute right-2.5 top-2.5 flex h-8 items-center group-has-[figcaption]:top-[5px] group-has-[figcaption]:h-7 gap-1.5 rounded-lg border border-edge bg-panel px-2.5 font-sans text-[12px] font-medium opacity-70 transition-[opacity,color] hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100 ${
+        className={`absolute right-2 top-2 flex h-7 items-center gap-1.5 rounded border border-edge bg-surface px-2 font-mono text-[11px] font-medium opacity-75 transition-[opacity,color,background-color] hover:bg-well-hover hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100 group-has-[figcaption]:top-[4px] group-has-[figcaption]:h-6 ${
           status === "copied" ? "text-green-fg" : status === "failed" ? "text-red-fg" : "text-muted hover:text-ink-strong"
         }`}
       >
-        <Icon size={14} weight="bold" />
+        <Icon size={13} weight="bold" />
         {t(status === "copied" ? "common.copied" : status === "failed" ? "common.copyFailed" : "common.copy")}
       </button>
     </figure>

@@ -1,7 +1,7 @@
 import { withBase } from "@/lib/base";
 import { site } from "@/lib/site";
 
-// 头像：lib/site.ts 里设置了 avatar 就显示图片，否则显示名字首字母。
+// 头像：工业铭牌式微圆角边框。
 export default function Avatar({ size = 64 }: { size?: number }) {
   const initials = site.name
     .split(/\s+/)
@@ -11,12 +11,15 @@ export default function Avatar({ size = 64 }: { size?: number }) {
     .toUpperCase();
 
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${site.avatar ? "" : "border border-edge bg-accent-soft"}`} style={{ width: size, height: size }}>
+    <span
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-edge ${site.avatar ? "bg-surface" : "bg-accent-soft"}`}
+      style={{ width: size, height: size }}
+    >
       {site.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={withBase(site.avatar)} alt={site.name} className="size-full object-cover" />
       ) : (
-        <span className="font-semibold text-accent" style={{ fontSize: size * 0.32 }}>
+        <span className="font-mono font-semibold text-accent-text" style={{ fontSize: size * 0.32 }}>
           {initials}
         </span>
       )}

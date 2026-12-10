@@ -5,8 +5,7 @@ import ImageFrame from "@/components/ui/ImageFrame";
 import type { PostMeta } from "@/lib/posts";
 import { T } from "@/components/i18n/locale";
 
-// HIG 分组列表：外层是一张新拟物卡片，里面的行保持扁平，用分隔线区分。
-// inset 为 true 时去掉外层卡片，用于嵌在 Card 里。
+// 瑞士网格表格式列表：1px 细线分隔，等宽日期与分类，整行 hover 高亮。
 export default function PostList({
   posts,
   thumbnails = true,
@@ -18,36 +17,46 @@ export default function PostList({
 }) {
   if (posts.length === 0) {
     return (
-      <div className="neu-raised rounded-[28px] px-6 py-12 text-center">
-        <p className="text-[17px] font-semibold text-ink-strong"><T k="empty.posts" /></p>
-        <p className="mt-2 text-[15px] text-muted">
-          <T k="empty.postsHint" vars={{ dir: <code className="font-mono text-sm">content/blog/</code> }} />
+      <div className="surface rounded-lg px-6 py-12 text-center">
+        <p className="text-[15px] font-semibold text-ink-strong">
+          <T k="empty.posts" />
+        </p>
+        <p className="mt-1.5 text-[14px] text-muted">
+          <T k="empty.postsHint" vars={{ dir: <code className="font-mono text-xs text-ink-strong">content/blog/</code> }} />
         </p>
       </div>
     );
   }
 
   return (
-    <ul className={inset ? "flat divide-y divide-edge overflow-hidden rounded-[18px]" : "neu-raised divide-y divide-edge rounded-[28px] p-2"}>
+    <ul className={inset ? "divide-y divide-line" : "surface divide-y divide-line overflow-hidden rounded-lg"}>
       {posts.map((post) => (
         <li key={`${post.category}/${post.slug}`}>
           <Link
             href={`/blog/${post.category}/${post.slug}/`}
-            className="group flex min-h-11 items-center gap-4 rounded-[20px] px-3 py-4 transition-colors hover:bg-well"
+            className={`group flex min-h-11 items-center gap-3.5 transition-colors hover:bg-well-hover ${
+              inset ? "-mx-2 rounded px-2 py-3" : "px-4 py-3.5 sm:px-5"
+            }`}
           >
             {thumbnails && (
               <HoverPreview src={post.cover} alt={post.title}>
-                <ImageFrame src={post.cover} alt="" ratio="1/1" compact className="w-14 shrink-0" />
+                <ImageFrame src={post.cover} alt="" ratio="1/1" compact className="w-12 shrink-0" />
               </HoverPreview>
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[16px] font-semibold text-ink-strong">{post.title}</p>
-              {post.description && <p className="mt-0.5 line-clamp-1 text-[14px] text-muted">{post.description}</p>}
-              <p className="mt-1 font-mono text-[11px] text-muted">
-                {post.date} · <T k={`cat.${post.category}`} />
+              <p className="truncate text-[14px] font-medium text-ink-strong transition-colors group-hover:text-accent-text sm:text-[15px]">
+                {post.title}
+              </p>
+              {post.description && <p className="mt-0.5 line-clamp-1 text-[13px] text-muted">{post.description}</p>}
+              <p className="mt-1 font-mono text-[11px] tabular-nums text-muted">
+                {post.date} <span className="text-edge">/</span> <T k={`cat.${post.category}`} />
               </p>
             </div>
-            <CaretRight size={16} weight="bold" className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+            <CaretRight
+              size={14}
+              weight="bold"
+              className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+            />
           </Link>
         </li>
       ))}
