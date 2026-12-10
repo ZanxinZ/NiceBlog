@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import PostList from "@/components/PostList";
 import type { PostMeta } from "@/lib/posts";
+import { useT } from "@/components/i18n/locale";
 
 // 文章列表 + tag 筛选。选中的 tag 记在网址的 ?tag= 里，可以分享、前进后退。
 // 静态导出时服务端拿不到查询参数，所以先渲染完整列表，到浏览器里再按 tag 过滤。
@@ -21,6 +22,7 @@ function WithSearchParams({ posts }: { posts: PostMeta[] }) {
 }
 
 function Filtered({ posts, active }: { posts: PostMeta[]; active: string | null }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -40,9 +42,9 @@ function Filtered({ posts, active }: { posts: PostMeta[]; active: string | null 
   return (
     <>
       {tags.length > 0 && (
-        <div role="group" aria-label="按标签筛选" className="mb-4 flex flex-wrap gap-2">
+        <div role="group" aria-label={t("post.filterTags")} className="mb-4 flex flex-wrap gap-2">
           <Chip active={current === null} onClick={() => select(null)}>
-            全部
+            {t("common.all")}
           </Chip>
           {tags.map((t) => (
             <Chip key={t} active={current === t} onClick={() => select(current === t ? null : t)}>

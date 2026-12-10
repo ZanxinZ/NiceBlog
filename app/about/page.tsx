@@ -15,6 +15,7 @@ import Reveal from "@/components/ui/Reveal";
 import ShareButton from "@/components/ui/ShareButton";
 import { getDocTree } from "@/lib/docs";
 import { site } from "@/lib/site";
+import { T } from "@/components/i18n/locale";
 
 export const metadata: Metadata = { title: "关于" };
 
@@ -34,7 +35,7 @@ export default function About() {
       <div data-pagefind-body>
         <PageHeader
           eyebrow="About"
-          title={`Hi👋，我是 ${site.name}`}
+          title={<T k="about.hi" vars={{ name: site.name }} />}
           description=""
           action={<ShareButton />}
         />
@@ -46,7 +47,9 @@ export default function About() {
             </Reveal>
             <Reveal index={1}>
               <Card>
-                <CardTitle>技术栈</CardTitle>
+                <CardTitle>
+                  <T k="about.stack" />
+                </CardTitle>
                 <div className="flex flex-wrap gap-2.5">
                   {site.stack.map((s) => (
                     <span
@@ -61,7 +64,9 @@ export default function About() {
             </Reveal>
             <Reveal index={2}>
               <Card>
-                <CardTitle>技能点</CardTitle>
+                <CardTitle>
+                  <T k="about.skills" />
+                </CardTitle>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {site.capabilities.map((c, i) => {
                     const Icon = icons[c.icon];
@@ -88,7 +93,9 @@ export default function About() {
           <div className="grid content-start gap-6">
             <Reveal index={1}>
               <Card>
-                <CardTitle>工作经历</CardTitle>
+                <CardTitle>
+                  <T k="about.experience" />
+                </CardTitle>
                 <ol className="grid gap-4">
                   {site.experience.map((e) => (
                     <li key={e.period} className="flat rounded-[18px] p-5">
@@ -121,7 +128,9 @@ export default function About() {
             </Reveal>
             <Reveal index={2}>
               <Card>
-                <CardTitle>近期动态</CardTitle>
+                <CardTitle>
+                  <T k="about.now" />
+                </CardTitle>
                 <ul className="flat divide-y divide-edge overflow-hidden rounded-[18px] px-4">
                   {site.now.map((item, i) => (
                     <li
@@ -150,11 +159,11 @@ export default function About() {
                     href="/docs/"
                     className="inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-accent"
                   >
-                    更多 <CaretRight size={14} weight="bold" />
+                    <T k="common.more" /> <CaretRight size={14} weight="bold" />
                   </Link>
                 }
               >
-                建站文档
+                <T k="about.docs" />
               </CardTitle>
               <ul className="flat divide-y divide-edge overflow-hidden rounded-[18px] px-2">
                 {docGroups.map((g) => (
@@ -174,7 +183,7 @@ export default function About() {
                         )}
                       </div>
                       <span className="font-mono text-xs text-muted">
-                        {g.pages.length} 篇
+                        <T k="common.count" vars={{ n: g.pages.length }} />
                       </span>
                       <CaretRight
                         size={16}

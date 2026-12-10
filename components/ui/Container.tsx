@@ -12,5 +12,5 @@ export default function Container({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <div className={`mx-auto w-full ${widths[size]} px-4 sm:px-6 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full ${widths[size]} page-gutter ${className}`}>{children}</div>;
 }

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { T } from "@/components/i18n/locale";
+import { isDark } from "@/components/theme/theme";
 
 type State = { status: "loading" } | { status: "ready"; svg: string } | { status: "error"; message: string };
 
 // Mermaid 流程图：只在出现图表的页面按需加载 mermaid（体积较大），
-// 跟随系统浅色 / 深色切换主题；加载前和出错时显示原始代码，保证内容可读。
+// 跟随站点主题（含「跟随系统」）切换浅色 / 深色；加载前和出错时显示原始代码，保证内容可读。
 export default function Mermaid({ chart }: { chart: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [state, setState] = useState<State>({ status: "loading" });
@@ -25,7 +27,7 @@ export default function Mermaid({ chart }: { chart: string }) {
           theme: "base",
           fontFamily: css.getPropertyValue("font-family"),
           themeVariables: {
-            darkMode: media.matches,
+            darkMode: isDark(),
             background: "transparent",
             fontSize: "14px",
             primaryColor: token("--panel"),
@@ -44,7 +46,7 @@ export default function Mermaid({ chart }: { chart: string }) {
             clusterBorder: token("--edge"),
           },
         });
-        const { svg } = await mermaid.render(`mermaid-${id}-${media.matches ? "d" : "l"}`, chart);
+        const { svg } = await mermaid.render(`mermaid-${id}-${isDark() ? "d" : "l"}`, chart);
         if (!cancelled) setState({ status: "ready", svg });
       } catch (err) {
         if (!cancelled) setState({ status: "error", message: err instanceof Error ? err.message : String(err) });
@@ -53,9 +55,11 @@ export default function Mermaid({ chart }: { chart: string }) {
 
     render();
     media.addEventListener("change", render);
+    window.addEventListener("themechange", render);
     return () => {
       cancelled = true;
       media.removeEventListener("change", render);
+      window.removeEventListener("themechange", render);
     };
   }, [chart, id]);
 
@@ -72,7 +76,7 @@ export default function Mermaid({ chart }: { chart: string }) {
   return (
     <figure className="not-prose my-6 overflow-hidden rounded-[16px] border border-edge bg-well">
       {state.status === "error" && (
-        <figcaption className="border-b border-edge bg-red-bg px-4 py-2 text-[13px] text-red-fg">流程图渲染失败：{state.message}</figcaption>
+        <figcaption className="border-b border-edge bg-red-bg px-4 py-2 text-[13px] text-red-fg"><T k="mermaid.error" vars={{ msg: state.message }} /></figcaption>
       )}
       <pre className={`overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-muted ${state.status === "loading" ? "animate-pulse" : ""}`}>{chart}</pre>
     </figure>

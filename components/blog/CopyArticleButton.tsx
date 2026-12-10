@@ -6,11 +6,13 @@ import { basePath, withBase } from "@/lib/base";
 import { writeClipboard } from "@/lib/clipboard";
 import type { ExportBundle } from "@/lib/export";
 import { zip } from "@/lib/zip";
+import { useT } from "@/components/i18n/locale";
 
 type Status = "idle" | "working" | "done" | "failed";
 
 // 文章标题右侧的「复制全文」菜单：仅复制文本（Markdown，不含图片），或导出文件（含引用文章和图片的 zip）。
 export default function CopyArticleButton({ bundle }: { bundle: ExportBundle }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [copy, setCopy] = useState<Status>("idle");
   const [exp, setExp] = useState<Status>("idle");
@@ -90,24 +92,24 @@ export default function CopyArticleButton({ bundle }: { bundle: ExportBundle }) 
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="复制全文"
+        aria-label={t("post.copyAll")}
         aria-haspopup="menu"
         aria-expanded={open}
         className="neu-raised-sm neu-press flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-muted transition-colors hover:text-accent"
       >
         <Copy size={18} weight="bold" />
-        <span className="hidden sm:inline">复制全文</span>
+        <span className="hidden sm:inline">{t("post.copyAll")}</span>
       </button>
 
       {open && (
         <div role="menu" className="neu-raised absolute right-0 top-full z-30 mt-3 w-48 rounded-[22px] p-2">
           <button type="button" role="menuitem" onClick={copyText} className={item}>
             {icon(copy, TextAlignLeft)}
-            {copy === "done" ? "已复制" : copy === "failed" ? "复制失败" : "仅复制文本"}
+            {t(copy === "done" ? "common.copied" : copy === "failed" ? "common.copyFailed" : "post.copyText")}
           </button>
           <button type="button" role="menuitem" onClick={exportFiles} disabled={exp === "working"} className={item}>
             {icon(exp, FileArchive)}
-            {exp === "working" ? "导出中…" : exp === "done" ? "已导出" : exp === "failed" ? "导出失败" : "导出文件"}
+            {t(exp === "working" ? "post.exporting" : exp === "done" ? "post.exported" : exp === "failed" ? "post.exportFailed" : "post.export")}
           </button>
         </div>
       )}

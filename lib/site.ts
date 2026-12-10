@@ -1,6 +1,7 @@
 // 站点基础信息：名字、简介、链接、首页各区块的内容都在这里。
 export const site = {
   name: "Zanxin",
+  url: "https://iosha.de",
   title: "iOS / Web Engineer",
   role: "iOS Developer",
   intro: "",
@@ -50,10 +51,11 @@ export const site = {
   ],
 } as const;
 
+// 顶部导航：显示名在 lib/i18n.ts 的 nav.* 里，按语言切换。
 export const nav = [
-  { href: "/blog/", label: "Blog" },
-  { href: "/ai/", label: "AI" },
-  { href: "/products/", label: "Product" },
-  { href: "/projects/", label: "Project" },
-  { href: "/about/", label: "About", also: ["/docs/"] },
+  { href: "/blog/", key: "nav.blog" },
+  { href: "/ai/", key: "nav.ai" },
+  { href: "/products/", key: "nav.product" },
+  { href: "/projects/", key: "nav.project" },
+  { href: "/about/", key: "nav.about", also: ["/docs/"] },
 ] as const;

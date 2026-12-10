@@ -15,9 +15,9 @@ export default function PortalPage({
   id: string;
   index: number;
   total: number;
-  title: string;
-  description: string;
-  action: { href: string; label: string };
+  title: React.ReactNode;
+  description: React.ReactNode;
+  action: { href: string; label: React.ReactNode };
   children: React.ReactNode;
 }) {
   return (

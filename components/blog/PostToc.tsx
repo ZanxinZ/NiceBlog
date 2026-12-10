@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CaretDown, CaretLeft, ListBullets, PushPin } from "@phosphor-icons/react";
 import { useActiveHeading } from "@/components/useActiveHeading";
 import type { Heading } from "@/lib/content";
+import { useT } from "@/components/i18n/locale";
 
 type Mode = "auto" | "pinned" | "closed";
 
@@ -16,6 +17,7 @@ const SETTLE_MS = 600;
 // - 点把手展开后为常开（滚动也不收起）；图钉可在常开 / 自动之间切换；模式会记住。
 // 移动端改为正文上方的折叠目录。
 export default function PostToc({ headings }: { headings: Heading[] }) {
+  const t = useT();
   const [mode, setMode] = useState<Mode>("auto");
   const [scrolling, setScrolling] = useState(false);
   const [active, select] = useActiveHeading(headings);
@@ -74,7 +76,7 @@ export default function PostToc({ headings }: { headings: Heading[] }) {
       {/* 移动端：正文上方的折叠目录 */}
       <details className="flat-panel group mb-6 rounded-[20px] lg:hidden">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 text-[15px] font-medium text-ink-strong">
-          目录
+          {t("toc.title")}
           <CaretDown size={14} weight="bold" className="text-muted transition-transform group-open:rotate-180" />
         </summary>
         <nav className="px-2 pb-3">{links}</nav>
@@ -82,7 +84,7 @@ export default function PostToc({ headings }: { headings: Heading[] }) {
 
       {/* 桌面端：悬浮贴左的目录栏 */}
       <nav
-        aria-label="文章目录"
+        aria-label={t("toc.post")}
         aria-hidden={!open}
         inert={!open}
         className={`flat-panel fixed left-4 top-[84px] z-30 hidden max-h-[calc(100dvh-100px)] w-fit min-w-[12rem] max-w-[17rem] overflow-y-auto rounded-[24px] p-2 shadow-[0_6px_20px_rgba(40,48,60,0.05)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block ${
@@ -90,14 +92,14 @@ export default function PostToc({ headings }: { headings: Heading[] }) {
         }`}
       >
         <div className="flex items-center justify-between gap-2 pl-3">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">目录</span>
+          <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">{t("toc.title")}</span>
           <div className="flex items-center">
             <button
               type="button"
               onClick={() => persist(mode === "pinned" ? "auto" : "pinned")}
               aria-pressed={mode === "pinned"}
-              aria-label={mode === "pinned" ? "取消常开" : "常开"}
-              title={mode === "pinned" ? "取消常开（滚动时自动收起）" : "常开（滚动时不收起）"}
+              aria-label={t(mode === "pinned" ? "toc.unpin" : "toc.pin")}
+              title={t(mode === "pinned" ? "toc.unpinHint" : "toc.pinHint")}
               className={`flex size-9 items-center justify-center rounded-xl transition-colors ${
                 mode === "pinned" ? "text-accent" : "text-muted hover:text-ink-strong"
               }`}
@@ -107,8 +109,8 @@ export default function PostToc({ headings }: { headings: Heading[] }) {
             <button
               type="button"
               onClick={() => persist("closed")}
-              aria-label="收起目录"
-              title="收起目录"
+              aria-label={t("toc.collapse")}
+              title={t("toc.collapse")}
               className="flex size-9 items-center justify-center rounded-xl text-muted transition-colors hover:text-ink-strong"
             >
               <CaretLeft size={16} weight="bold" />
@@ -122,8 +124,8 @@ export default function PostToc({ headings }: { headings: Heading[] }) {
       <button
         type="button"
         onClick={() => persist("pinned")}
-        aria-label="展开目录"
-        title="展开目录"
+        aria-label={t("toc.expand")}
+        title={t("toc.expand")}
         tabIndex={open ? -1 : 0}
         className={`flat-panel fixed left-0 top-[84px] z-30 hidden h-12 w-9 items-center justify-center rounded-r-2xl border-l-0 text-muted shadow-[0_6px_20px_rgba(40,48,60,0.05)] transition-[transform,opacity,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-accent lg:flex ${
           open ? "pointer-events-none -translate-x-full opacity-0" : "translate-x-0 opacity-100"

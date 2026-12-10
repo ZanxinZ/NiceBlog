@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProjectDetail from "@/components/ProjectDetail";
 import { getProject, getProjects } from "@/lib/projects";
+import { T } from "@/components/i18n/locale";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,5 +20,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const item = getProject((await params).slug);
   if (!item || item.draft) notFound();
-  return <ProjectDetail project={item} back={{ href: "/projects/", label: "项目" }} />;
+  return <ProjectDetail project={item} back={{ href: "/projects/", label: <T k="project.back" />, hint: <T k="image.project" /> }} />;
 }

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/components/i18n/locale";
 
 // 门户首页右侧的页码指示器：显示当前在第几页，点击跳转。
-export default function PageDots({ pages }: { pages: { id: string; label: string }[] }) {
+export default function PageDots({ pages }: { pages: { id: string; label: React.ReactNode }[] }) {
+  const t = useT();
   const [active, setActive] = useState(pages[0]?.id);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export default function PageDots({ pages }: { pages: { id: string; label: string
   }, [pages]);
 
   return (
-    <nav aria-label="首页分页" className="neu-raised-sm fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-1 rounded-full p-1.5 lg:flex">
+    <nav data-page-dots aria-label={t("home.pages")} className="neu-raised-sm fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-1 rounded-full p-1.5 lg:flex">
       {pages.map((p) => {
         const current = active === p.id;
         return (

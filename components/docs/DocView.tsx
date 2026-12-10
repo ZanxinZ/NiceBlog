@@ -3,6 +3,7 @@ import Markdown from "@/components/mdx/Markdown";
 import Toc from "./Toc";
 import { extractHeadings } from "@/lib/content";
 import { getDocsInOrder, type Doc } from "@/lib/docs";
+import { T } from "@/components/i18n/locale";
 
 export default function DocView({ doc }: { doc: Doc }) {
   const ordered = getDocsInOrder();
@@ -21,8 +22,8 @@ export default function DocView({ doc }: { doc: Doc }) {
 
         {(prev || next) && (
           <nav data-pagefind-ignore className="mt-12 grid gap-4 sm:grid-cols-2">
-            {prev && <PagerLink doc={prev} label="上一篇" />}
-            {next && <PagerLink doc={next} label="下一篇" className="sm:col-start-2 sm:text-right" />}
+            {prev && <PagerLink doc={prev} label={<T k="docs.prev" />} />}
+            {next && <PagerLink doc={next} label={<T k="docs.next" />} className="sm:col-start-2 sm:text-right" />}
           </nav>
         )}
       </article>
@@ -36,7 +37,7 @@ export default function DocView({ doc }: { doc: Doc }) {
   );
 }
 
-function PagerLink({ doc, label, className = "" }: { doc: { href: string; title: string }; label: string; className?: string }) {
+function PagerLink({ doc, label, className = "" }: { doc: { href: string; title: string }; label: React.ReactNode; className?: string }) {
   return (
     <Link href={doc.href} className={`flat rounded-[18px] px-5 py-4 transition-[background-color,transform] hover:bg-well-hover active:scale-[0.98] ${className}`}>
       <p className="text-[13px] text-muted">{label}</p>

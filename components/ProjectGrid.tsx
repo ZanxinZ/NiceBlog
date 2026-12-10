@@ -4,6 +4,7 @@ import ImageFrame from "@/components/ui/ImageFrame";
 import Reveal from "@/components/ui/Reveal";
 import Tag from "@/components/ui/Tag";
 import type { ProjectMeta } from "@/lib/projects";
+import { T } from "@/components/i18n/locale";
 
 // 不对称网格：第一个项目在左侧大卡片，接下来两个在右侧叠放，其余两列排开。
 // hrefBase / emptyDir 让产品页复用这套网格；horizontal 时全部用图左文右的横向卡片，宽屏固定两列（只有一个时也只占半行）。
@@ -11,13 +12,13 @@ export default function ProjectGrid({
   projects,
   hrefBase = "/projects/",
   emptyDir = "content/projects/",
-  emptyTitle = "还没有项目",
+  emptyTitle = <T k="empty.projects" />,
   horizontal = false,
 }: {
   projects: ProjectMeta[];
   hrefBase?: string;
   emptyDir?: string;
-  emptyTitle?: string;
+  emptyTitle?: React.ReactNode;
   horizontal?: boolean;
 }) {
   if (projects.length === 0) {
@@ -25,7 +26,7 @@ export default function ProjectGrid({
       <Card className="py-16 text-center">
         <p className="text-[17px] font-semibold text-ink-strong">{emptyTitle}</p>
         <p className="mt-2 text-[15px] text-muted">
-          在 <code className="font-mono text-sm">{emptyDir}</code> 下新建一个 .mdx 文件，这里会自动出现。
+          <T k="empty.projectsHint" vars={{ dir: <code className="font-mono text-sm">{emptyDir}</code> }} />
         </p>
       </Card>
     );
@@ -81,7 +82,7 @@ function ProjectCard({ project: p, href, lead = false }: { project: ProjectMeta;
   const vertical = lead;
   return (
     <Card href={`${href}${p.slug}/`} className={`flex h-full flex-col ${vertical ? "" : "sm:flex-row sm:gap-5"}`}>
-      <ImageFrame src={p.cover} alt={p.title} ratio={vertical ? "16/10" : "4/3"} hint="项目图片位置" className={vertical ? "" : "sm:w-[46%] sm:shrink-0 sm:self-center"} />
+      <ImageFrame src={p.cover} alt={p.title} ratio={vertical ? "16/10" : "4/3"} hint={<T k="image.project" />} className={vertical ? "" : "sm:w-[46%] sm:shrink-0 sm:self-center"} />
       <div className={`flex min-w-0 flex-1 flex-col px-1 ${lead ? "pt-6" : "pt-5 sm:pt-1"}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">

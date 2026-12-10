@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CaretDown, CaretLeft } from "@phosphor-icons/react";
+import { useT } from "@/components/i18n/locale";
 import type { DocGroup } from "@/lib/docs";
 
 // 桌面端：左侧吸顶目录。移动端：正文上方可折叠的目录。
 export default function DocsSidebar({ tree }: { tree: DocGroup[] }) {
+  const t = useT();
   const raw = usePathname();
   const pathname = raw.endsWith("/") ? raw : raw + "/";
   const current = tree.flatMap((g) => [...(g.href ? [{ href: g.href, title: g.title }] : []), ...g.pages]).find((p) => p.href === pathname);
@@ -15,7 +17,7 @@ export default function DocsSidebar({ tree }: { tree: DocGroup[] }) {
     <nav className="space-y-6 text-[15px]">
       <Link href="/about/" className="inline-flex min-h-11 items-center gap-1 px-3 font-medium text-accent">
         <CaretLeft size={14} weight="bold" />
-        关于
+        {t("docs.about")}
       </Link>
       {tree.map((g) => (
         <div key={g.key || "start"}>
@@ -44,7 +46,7 @@ export default function DocsSidebar({ tree }: { tree: DocGroup[] }) {
     <>
       <details className="neu-raised group rounded-[24px] lg:hidden">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 text-[15px]">
-          <span className="text-ink-strong">{current?.title ?? "文档目录"}</span>
+          <span className="text-ink-strong">{current?.title ?? t("docs.toc")}</span>
           <CaretDown size={14} weight="bold" className="text-muted transition-transform group-open:rotate-180" />
         </summary>
         <div className="p-3 pt-0">{list}</div>

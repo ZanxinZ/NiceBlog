@@ -1,5 +1,6 @@
 import { Image as ImageIcon } from "@phosphor-icons/react/dist/ssr";
 import { withBase } from "@/lib/base";
+import { T } from "@/components/i18n/locale";
 
 const ratios = {
   "16/10": "aspect-[16/10]",
@@ -12,14 +13,14 @@ export default function ImageFrame({
   src,
   alt = "",
   ratio = "16/10",
-  hint = "封面图位置",
+  hint = <T k="image.cover" />,
   compact = false,
   className = "",
 }: {
   src?: string;
   alt?: string;
   ratio?: keyof typeof ratios;
-  hint?: string;
+  hint?: React.ReactNode;
   compact?: boolean;
   className?: string;
 }) {

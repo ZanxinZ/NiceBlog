@@ -9,15 +9,19 @@ import Reveal from "@/components/ui/Reveal";
 import Tag from "@/components/ui/Tag";
 import WindowChrome from "@/components/ui/WindowChrome";
 import { withBase } from "@/lib/base";
+import type { MessageKey } from "@/lib/i18n";
 import type { Project } from "@/lib/projects";
+import { T } from "@/components/i18n/locale";
 
 // 项目 / 产品详情页：扁平面板，和文章页保持一致。有 screenshots 时在正文前加一排横向滚动的截图。
-export default function ProjectDetail({ project: p, back }: { project: Project; back: { href: string; label: string } }) {
-  const facts = [
-    { label: "年份", value: p.year },
-    { label: "角色", value: p.role },
-    { label: "技术", value: p.stack.join(" · ") },
-  ].filter((f) => f.value);
+export default function ProjectDetail({ project: p, back }: { project: Project; back: { href: string; label: React.ReactNode; hint: React.ReactNode } }) {
+  const facts = (
+    [
+      { key: "project.year", value: p.year },
+      { key: "project.role", value: p.role },
+      { key: "project.stack", value: p.stack.join(" · ") },
+    ] satisfies { key: MessageKey; value: string }[]
+  ).filter((f) => f.value);
 
   return (
     <Container className="pb-8 pt-8 sm:pt-12">
@@ -39,8 +43,10 @@ export default function ProjectDetail({ project: p, back }: { project: Project; 
               <p className="mt-3 text-[17px] text-muted">{p.summary}</p>
               <dl className="flat mt-6 divide-y divide-edge rounded-[18px] px-4">
                 {facts.map((f) => (
-                  <div key={f.label} className="flex min-h-11 items-center justify-between gap-4 py-2.5">
-                    <dt className="text-[15px] text-muted">{f.label}</dt>
+                  <div key={f.key} className="flex min-h-11 items-center justify-between gap-4 py-2.5">
+                    <dt className="text-[15px] text-muted">
+                      <T k={f.key} />
+                    </dt>
                     <dd className="text-right text-[15px] text-ink-strong">{f.value}</dd>
                   </div>
                 ))}
@@ -59,7 +65,7 @@ export default function ProjectDetail({ project: p, back }: { project: Project; 
           <Reveal index={1} className="min-w-0">
             <Card variant="flat" className="flex h-full items-center [&>*]:w-full">
               {p.cover || !p.preview ? (
-                <ImageFrame src={p.cover} alt={p.title} hint={`${back.label}图片位置`} />
+                <ImageFrame src={p.cover} alt={p.title} hint={back.hint} />
               ) : (
                 <WindowChrome title={p.previewTitle || p.slug}>
                   <pre className="overflow-x-auto px-5 pb-5 font-mono text-[13px] leading-relaxed text-ink">{p.preview}</pre>

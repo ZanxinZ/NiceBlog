@@ -8,9 +8,10 @@ import Markdown from "@/components/mdx/Markdown";
 import Container from "@/components/ui/Container";
 import ImageFrame from "@/components/ui/ImageFrame";
 import Tag from "@/components/ui/Tag";
+import { T } from "@/components/i18n/locale";
 import { extractHeadings } from "@/lib/content";
 import { buildExport } from "@/lib/export";
-import { categories, getPost, getPosts, isCategory } from "@/lib/posts";
+import { getPost, getPosts, isCategory } from "@/lib/posts";
 
 type Props = { params: Promise<{ category: string; slug: string }> };
 
@@ -47,7 +48,7 @@ export default async function PostPage({ params }: Props) {
             <header className="border-b border-edge pb-8">
               <Link href={`/blog/${post.category}/`} className="-ml-1 mb-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-accent">
                 <CaretLeft size={16} weight="bold" />
-                {categories[post.category]}
+                <T k={`cat.${post.category}`} />
               </Link>
               <div className="flex flex-wrap items-center gap-2">
                 <time dateTime={post.date} className="font-mono text-xs text-muted">

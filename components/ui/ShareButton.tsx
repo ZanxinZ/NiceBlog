@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, FilePdf, LinkSimple, ShareNetwork } from "@phosphor-icons/react";
+import { useT } from "@/components/i18n/locale";
 
 // 分享菜单：复制当前页链接，或调起浏览器打印另存为 PDF（打印样式见 globals.css）。
 export default function ShareButton() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -51,24 +53,24 @@ export default function ShareButton() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="分享"
+        aria-label={t("share.label")}
         aria-haspopup="menu"
         aria-expanded={open}
         className="neu-raised-sm neu-press flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-muted transition-colors hover:text-accent"
       >
         <ShareNetwork size={18} weight="bold" />
-        <span className="hidden sm:inline">分享</span>
+        <span className="hidden sm:inline">{t("share.label")}</span>
       </button>
 
       {open && (
         <div role="menu" className="neu-raised absolute right-0 top-full z-30 mt-3 w-48 rounded-[22px] p-2">
           <button type="button" role="menuitem" onClick={copyLink} className={item}>
             {copied ? <Check size={18} weight="bold" className="text-accent" /> : <LinkSimple size={18} weight="bold" className="text-muted" />}
-            {copied ? "已复制" : "复制链接"}
+            {t(copied ? "common.copied" : "share.copyLink")}
           </button>
           <button type="button" role="menuitem" onClick={savePdf} className={item}>
             <FilePdf size={18} weight="bold" className="text-muted" />
-            下载 PDF
+            {t("share.pdf")}
           </button>
         </div>
       )}

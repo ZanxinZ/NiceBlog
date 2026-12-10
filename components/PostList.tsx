@@ -2,8 +2,8 @@ import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import HoverPreview from "@/components/ui/HoverPreview";
 import ImageFrame from "@/components/ui/ImageFrame";
-import { categories } from "@/lib/categories";
 import type { PostMeta } from "@/lib/posts";
+import { T } from "@/components/i18n/locale";
 
 // HIG 分组列表：外层是一张新拟物卡片，里面的行保持扁平，用分隔线区分。
 // inset 为 true 时去掉外层卡片，用于嵌在 Card 里。
@@ -19,9 +19,9 @@ export default function PostList({
   if (posts.length === 0) {
     return (
       <div className="neu-raised rounded-[28px] px-6 py-12 text-center">
-        <p className="text-[17px] font-semibold text-ink-strong">还没有文章</p>
+        <p className="text-[17px] font-semibold text-ink-strong"><T k="empty.posts" /></p>
         <p className="mt-2 text-[15px] text-muted">
-          在 <code className="font-mono text-sm">content/blog/</code> 下新建 .mdx 文件即可发布。
+          <T k="empty.postsHint" vars={{ dir: <code className="font-mono text-sm">content/blog/</code> }} />
         </p>
       </div>
     );
@@ -44,7 +44,7 @@ export default function PostList({
               <p className="truncate text-[16px] font-semibold text-ink-strong">{post.title}</p>
               {post.description && <p className="mt-0.5 line-clamp-1 text-[14px] text-muted">{post.description}</p>}
               <p className="mt-1 font-mono text-[11px] text-muted">
-                {post.date} · {categories[post.category]}
+                {post.date} · <T k={`cat.${post.category}`} />
               </p>
             </div>
             <CaretRight size={16} weight="bold" className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />

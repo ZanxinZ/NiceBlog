@@ -5,11 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CaretDown, CaretRight, MagnifyingGlass, X } from "@phosphor-icons/react";
 import type { AiItemMeta, AiKind } from "@/lib/ai";
+import { useT } from "@/components/i18n/locale";
 
 // 左侧树状目录：分类（Prompt、Skill…）→ 分组 → 条目，每层都可折叠。
 // 默认展开当前页面所在的分类和分组；输入筛选词时展开所有匹配项。
 // 桌面端吸顶；移动端收进正文上方可折叠的面板。
 export default function AiSidebar({ kinds }: { kinds: AiKind[] }) {
+  const t = useT();
   const raw = usePathname();
   const pathname = raw.endsWith("/") ? raw : raw + "/";
   const [query, setQuery] = useState("");
@@ -76,7 +78,7 @@ export default function AiSidebar({ kinds }: { kinds: AiKind[] }) {
                 </li>
               );
             })}
-            {count === 0 && <li className="px-3 py-2 text-[13px] text-muted">暂无内容</li>}
+            {count === 0 && <li className="px-3 py-2 text-[13px] text-muted">{t("ai.empty")}</li>}
           </ul>
         )}
       </li>
@@ -90,19 +92,19 @@ export default function AiSidebar({ kinds }: { kinds: AiKind[] }) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="筛选名称或标签"
-          aria-label="筛选 AI 资料"
+          placeholder={t("ai.filter")}
+          aria-label={t("ai.filterLabel")}
           className="min-w-0 flex-1 bg-transparent text-[14px] text-ink-strong outline-none placeholder:text-muted"
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")} aria-label="清除筛选" className="shrink-0 hover:text-ink-strong">
+          <button type="button" onClick={() => setQuery("")} aria-label={t("ai.clear")} className="shrink-0 hover:text-ink-strong">
             <X size={14} weight="bold" />
           </button>
         )}
       </label>
-      <nav aria-label="AI 资料目录">
+      <nav aria-label={t("ai.nav")}>
         <ul className="space-y-1">{tree}</ul>
-        {q && tree.every((n) => n === null) && <p className="px-3 py-6 text-center text-[13px] text-muted">没有匹配的内容</p>}
+        {q && tree.every((n) => n === null) && <p className="px-3 py-6 text-center text-[13px] text-muted">{t("common.noMatch")}</p>}
       </nav>
     </div>
   );

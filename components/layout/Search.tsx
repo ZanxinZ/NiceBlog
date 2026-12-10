@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import Kbd from "@/components/ui/Kbd";
 import { basePath } from "@/lib/base";
+import { T, useT } from "@/components/i18n/locale";
 
 type Result = { url: string; title: string; excerpt: string };
 
@@ -18,6 +19,7 @@ type Pagefind = {
 const importAtRuntime = new Function("url", "return import(url)") as (url: string) => Promise<Pagefind>;
 
 export default function Search() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
@@ -46,8 +48,14 @@ export default function Search() {
         setOpen(false);
       }
     }
+    // 手机上搜索按钮收进了右上角「…」菜单，菜单里点「搜索」会发这个事件。
+    const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("open-search", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("open-search", onOpen);
+    };
   }, []);
 
   useEffect(() => {
@@ -76,8 +84,8 @@ export default function Search() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="搜索"
-        className="neu-raised-sm neu-press flex size-11 items-center justify-center gap-2 rounded-full text-muted transition-colors hover:text-accent lg:w-auto lg:px-4"
+        aria-label={t("search.label")}
+        className="neu-raised-sm neu-press hidden size-11 items-center justify-center gap-2 rounded-full text-muted transition-colors hover:text-accent sm:flex lg:w-auto lg:px-4"
       >
         <MagnifyingGlass size={18} weight="bold" />
         <span className="hidden gap-0.5 lg:flex">
@@ -90,7 +98,7 @@ export default function Search() {
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/60 px-4 pt-[12vh] backdrop-blur-md" onClick={() => setOpen(false)}>
           <div
             role="dialog"
-            aria-label="搜索"
+            aria-label={t("search.label")}
             className="neu-raised w-full max-w-xl overflow-hidden rounded-[28px] p-3"
             onClick={(e) => e.stopPropagation()}
           >
@@ -103,7 +111,7 @@ export default function Search() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && results[0]) window.location.assign(results[0].url);
                 }}
-                placeholder="搜索项目、文档和文章"
+                placeholder={t("search.placeholder")}
                 className="h-12 w-full bg-transparent text-[15px] text-ink-strong outline-none placeholder:text-muted"
               />
               <Kbd>Esc</Kbd>
@@ -111,11 +119,11 @@ export default function Search() {
             <div className="mt-2 max-h-[60vh] overflow-y-auto p-1">
               {status === "unavailable" && (
                 <p className="px-3 py-6 text-center text-sm text-muted">
-                  还没有搜索索引。开发时运行 <code className="font-mono">pnpm search:dev</code> 生成后刷新页面。
+                  <T k="search.noIndex" vars={{ cmd: <code className="font-mono">pnpm search:dev</code> }} />
                 </p>
               )}
               {status === "ready" && query.trim() && results.length === 0 && (
-                <p className="px-3 py-6 text-center text-sm text-muted">没有找到相关内容。</p>
+                <p className="px-3 py-6 text-center text-sm text-muted">{t("search.noResult")}</p>
               )}
               {results.map((r) => (
                 <a key={r.url} href={r.url} className="block rounded-2xl px-4 py-3 transition-colors hover:bg-well">

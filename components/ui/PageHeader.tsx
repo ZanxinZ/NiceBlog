@@ -9,8 +9,8 @@ export default function PageHeader({
   children,
 }: {
   eyebrow?: string;
-  title?: string;
-  description?: string;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   action?: React.ReactNode;
   children?: React.ReactNode;
 }) {

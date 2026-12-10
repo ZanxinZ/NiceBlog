@@ -2,6 +2,7 @@ import { EnvelopeSimple, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import Avatar from "@/components/ui/Avatar";
 import Card from "@/components/ui/Card";
 import { site } from "@/lib/site";
+import { T } from "@/components/i18n/locale";
 
 export default function ProfileCard() {
   return (
@@ -17,11 +18,10 @@ export default function ProfileCard() {
       <div className="mt-5 flex gap-3">
         <a
           href={`mailto:${site.email}`}
-          aria-label="发送邮件"
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-medium text-on-accent transition-[filter,transform] hover:brightness-110 active:scale-[0.98]"
+                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-medium text-on-accent transition-[filter,transform] hover:brightness-110 active:scale-[0.98]"
         >
           <EnvelopeSimple size={18} weight="bold" />
-          邮件
+          <T k="about.email" />
         </a>
         <a
           href={site.github}
