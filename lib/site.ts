@@ -19,8 +19,6 @@ export const site = {
   
   stack: ["Swift", "SwiftUI", "UIKit", "Combine", "Python", "Vibe-Coding Web"],
 
-  now: ["整理 iOS 架构笔记，陆续发到文档区", "🏋️健身记录软件"],
-
   experience: [
     {
       period: "2026.02 — 至今",

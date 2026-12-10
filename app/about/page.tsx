@@ -112,23 +112,6 @@ export default function About() {
                 </ol>
               </Card>
             </Reveal>
-            <Reveal index={2}>
-              <Card>
-                <CardTitle>
-                  <T k="about.now" />
-                </CardTitle>
-                <ul className="divide-y divide-line">
-                  {site.now.map((item, i) => (
-                    <li key={item} className="flex min-h-10 items-center gap-3 py-2.5 text-[14px] text-ink">
-                      <span className="font-mono text-[11px] tabular-nums text-accent-text">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </Reveal>
           </div>
         </div>
 
