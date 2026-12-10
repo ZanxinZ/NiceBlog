@@ -1,0 +1,85 @@
+---
+title: 自定义域名与多仓库共享
+description: Cloudflare 接入 GitHub Pages 的完整配置 SOP，以及一个主域名通过子前缀复用到多个仓库的方案。
+order: 3
+---
+
+本文记录本站将域名托管到 Cloudflare 并绑定 GitHub Pages 的标准流程（SOP），以及如何让同一个主域名通过不同子域名前缀，同时服务多个 GitHub Pages 仓库。
+
+## 一、Cloudflare + GitHub Pages 绑定主域名 SOP
+
+适用场景：域名注册商（如 Spaceship、Namecheap 等）已将 NS 托管至 Cloudflare，网站通过 GitHub Actions 部署到 GitHub Pages。
+
+### 1. 仓库侧配置
+
+1. 在 `public/CNAME` 写入主域名（如 `iosha.de`），构建时会自动输出到静态产物根目录 `out/CNAME`。
+2. 在 `lib/site.ts` 配置站点 `url`，并在 `app/layout.tsx` 设置 `metadataBase: new URL(site.url)`。
+3. 确认部署工作流使用 `actions/configure-pages@v5` 注入 `NEXT_PUBLIC_BASE_PATH`：绑定自定义域名后，`base_path` 会自动变为空字符串，站点从根路径 `/` 提供服务。
+
+### 2. Cloudflare DNS 解析配置
+
+在 Cloudflare 对应域名的 **DNS → Records** 中添加以下记录：
+
+| Type | Name | Content / Target | Proxy status | 说明 |
+| --- | --- | --- | --- | --- |
+| `A` | `@` | `185.199.108.153` | **DNS only（灰云）** | GitHub Pages 节点 1 |
+| `A` | `@` | `185.199.109.153` | **DNS only（灰云）** | GitHub Pages 节点 2 |
+| `A` | `@` | `185.199.110.153` | **DNS only（灰云）** | GitHub Pages 节点 3 |
+| `A` | `@` | `185.199.111.153` | **DNS only（灰云）** | GitHub Pages 节点 4 |
+| `CNAME` | `www` | `<username>.github.io` | **DNS only（灰云）** | 可选，访问 `www` 自动 301 跳转根域名 |
+
+<Callout type="warn">
+  绑定初期必须将代理状态设为 **DNS only（灰云）**，否则 GitHub Pages 无法校验 A 记录并签发 HTTPS 证书。若证书生效后想开启小黄云（Proxied），必须先把 Cloudflare 的 **SSL/TLS 加密模式** 设为 **Full (strict)**，避免无限重定向。
+</Callout>
+
+### 3. GitHub 仓库 Pages 设置
+
+1. 进入仓库 **Settings → Pages → Build and deployment → Source**，选择 **`GitHub Actions`**（不要选 `Deploy from a branch`）。
+2. 在 **Custom domain** 中填入根域名（如 `iosha.de`）并点击 **Save**。
+3. 等待 DNS Check 通过、GitHub 自动签发 Let's Encrypt 证书后，勾选 **Enforce HTTPS**。
+4. 若代码是在保存 Custom domain 之前推送的，前往 **Actions → Deploy to GitHub Pages** 手动点击一次 **Run workflow**，让构建产物按根路径 `/` 重新生成。
+
+### 4. 可选：账号级域名验证（防止被他人抢绑）
+
+1. 在 GitHub 个人设置 **Settings → Pages → Verified domains** 添加主域名。
+2. 在 Cloudflare DNS 添加一条 `TXT` 记录：
+   - **Name**：`_github-pages-challenge-<username>`
+   - **Content**：`<GitHub 页面提供的验证字符串>`
+3. 返回 GitHub 点击 **Verify**。
+
+<Callout type="tip">
+  如果刚添加完就点击 Verify 提示找不到 TXT 记录，通常是 DNS 负缓存（Cloudflare SOA 默认上限 1800 秒 / 30 分钟）。不要删除重建验证任务（重建会刷新验证字符串），等 10–30 分钟后再点 Verify 即可。该步骤不阻塞仓库先绑定上线。
+</Callout>
+
+## 二、多仓库共享一个主域名
+
+一个主域名（例如 `iosha.de`）可以同时给多个 GitHub Pages 仓库使用：**根域名给主站，其余仓库各自使用独立的子域名前缀**。
+
+### 域名规划示例
+
+| 访问地址 | 对应仓库 | Cloudflare DNS 配置 | 仓库 Custom domain |
+| --- | --- | --- | --- |
+| `iosha.de` | 主站（博客） | 4 条 `A` 记录（`@` → GitHub Pages IP） | `iosha.de` |
+| `www.iosha.de` | 自动跳转主站 | `CNAME`（`www` → `<username>.github.io`） | 无需单独配 |
+| `app.iosha.de` | 某个 App 官网仓库 | `CNAME`（`app` → `<username>.github.io`） | `app.iosha.de` |
+| `docs.iosha.de` | 独立文档站仓库 | `CNAME`（`docs` → `<username>.github.io`） | `docs.iosha.de` |
+| `demo.iosha.de` | 某个工具 / Demo 仓库 | `CNAME`（`demo` → `<username>.github.io`） | `demo.iosha.de` |
+
+### 新增一个子站只需要 3 步
+
+1. **Cloudflare 加一条 CNAME**
+   - **Type**：`CNAME`
+   - **Name**：子域名前缀（如 `app`、`docs`、`tool`）
+   - **Target**：`<username>.github.io`（所有同一账号下的仓库都指向这同一个地址）
+   - **Proxy status**：`DNS only`（灰云）
+2. **新仓库绑定自定义域名**
+   - 在新仓库的 **Settings → Pages → Custom domain** 填入完整子域名（如 `app.iosha.de`），保存后勾选 **Enforce HTTPS**。
+   - 若使用静态导出，建议同步在仓库中放好内容为 `app.iosha.de` 的 `CNAME` 文件。
+3. **验证即可访问**
+   - GitHub Pages 会根据请求的 `Host` 头自动路由到对应的仓库，并为每个子域名独立签发免费的 HTTPS 证书，彼此互不干扰。
+
+### 注意事项
+
+- **Target 统一指向账号根地址**：所有子域名的 CNAME Target 都是 `<username>.github.io`，不需要也不应该拼仓库名（不要写成 `<username>.github.io/repo`）。
+- **子域名不能重复绑定**：同一个子域名同一时间只能绑定到一个仓库；如果换仓库复用，需先在旧仓库清空 Custom domain。
+- **主域名已做 Verified domain 保护**：验证了根域名 `iosha.de` 后，其所有子域名（`*.iosha.de`）同样受保护，其他 GitHub 账号无法抢绑你的任意子域名。
